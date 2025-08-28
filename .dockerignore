@@ -1,0 +1,8 @@
+node_modules
+cache.json
+.gitignore
+README.md
+*.lock
+.env
+build
+docker-compose.yaml

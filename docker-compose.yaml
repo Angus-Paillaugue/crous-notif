@@ -1,0 +1,13 @@
+services:
+  crous-notif:
+    build: .
+    container_name: crous-notif
+    user: "0:0"
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - cache:/app/cache
+
+volumes:
+  cache:
