@@ -1,5 +1,7 @@
 {
   "scripts": {
+    "dev": "bun run --watch src/app.ts",
+    "format": "prettier . --write",
     "build": "tsc"
   },
   "name": "crous",
@@ -13,6 +15,7 @@
   },
   "dependencies": {
     "moment": "^2.30.1",
-    "node-cron": "^4.2.1"
+    "node-cron": "^4.2.1",
+    "prettier": "^3.6.2"
   }
 }

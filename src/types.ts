@@ -11,7 +11,7 @@ interface MenuItemCategory {
   plats: Dish[];
 }
 
-type MealType = 'matin' | 'midi' | 'soir';
+type MealType = "matin" | "midi" | "soir";
 export interface MenuItem {
   code: number;
   type: MealType;
@@ -24,9 +24,8 @@ export interface DailyMenuAPISuccess {
     code: number;
     date: string; // YYYY-MM-DD
     repas: MenuItem[];
-  }[]
+  }[];
 }
-
 
 export interface MealItem {
   success: true;
@@ -36,14 +35,13 @@ export interface MealItem {
   }[];
 }
 
-
 export interface APIError {
   success: false;
   message: string;
 }
 
 export interface Config {
-  restaurantId: number;
+  restaurantId: string;
   type: MealType;
   inDays?: number;
   ntfy?: {
@@ -51,7 +49,6 @@ export interface Config {
     topic: string;
   };
 }
-
 
 export interface RestaurantInfo {
   success: true;
@@ -76,7 +73,7 @@ export interface RestaurantInfo {
         matin: boolean;
         midi: boolean;
         soir: boolean;
-      }
+      };
     }[];
     email?: string;
     telephone?: string;
@@ -86,5 +83,5 @@ export interface RestaurantInfo {
     access: string[];
     ouvert: boolean;
     actif: boolean;
-  }
+  };
 }
