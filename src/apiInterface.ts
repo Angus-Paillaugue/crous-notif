@@ -1,14 +1,15 @@
 import moment from "moment";
-import { Caching } from "./caching";
-import { Logger } from "./logger";
+import { Caching } from "./caching.js";
+import { Logger } from "./index.js";
 import {
   APIError,
   Config,
   DailyMenuAPISuccess,
   MealItem,
   RestaurantInfo,
+  RestaurantId,
 } from "./types";
-import { RateLimiter } from "./rateLimiter";
+import { RateLimiter } from "./rateLimiter.js";
 
 Caching.init();
 
@@ -16,7 +17,7 @@ export class APIInterface {
   static rateLimiter = new RateLimiter(190, 60); // 190 requests per minute (keep some margin because in theory it's 200 but I don't want to risk it)
 
   static async getMenu(
-    restaurantId: Config["restaurantId"],
+    restaurantId: RestaurantId,
   ): Promise<DailyMenuAPISuccess["data"]> {
     const today = moment().format("DD-MM-YYYY");
     if (Caching.has(`menu-${restaurantId}-${today}`)) {
@@ -75,7 +76,7 @@ export class APIInterface {
   }
 
   static async getRestaurantInfos(
-    restaurantId: Config["restaurantId"],
+    restaurantId: RestaurantId,
   ): Promise<RestaurantInfo["data"]> {
     if (Caching.has(`restaurant-${restaurantId}`)) {
       return Caching.get<RestaurantInfo["data"]>(`restaurant-${restaurantId}`);
@@ -96,8 +97,8 @@ export class APIInterface {
   }
 
   static async getMenuForDay(
-    restaurantId: Config["restaurantId"],
-    type: Config["type"],
+    restaurantId: RestaurantId,
+    type: Config["restaurant"]["meal_type"],
     targetDate: string,
   ) {
     const fullMenu = await APIInterface.getMenu(restaurantId);

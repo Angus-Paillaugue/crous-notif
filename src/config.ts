@@ -1,27 +1,63 @@
-import { Config } from "./types";
-
-export function getConfig(): Config {
-  function checkEnv<T>(key: string): T | undefined;
-  function checkEnv<T>(key: string, ifNot: T): T;
-  function checkEnv<T>(key: string, ifNot?: T): T | undefined {
-    if (process.env[key]) {
-      return process.env[key] as T;
-    }
-    if (typeof ifNot !== "undefined") {
-      return ifNot;
-    }
-    return undefined;
-  }
-  const config: Config = {
-    restaurantId: checkEnv<string>("RESTAURANT_ID", "1"),
-    type: checkEnv("MEAL_TYPE", "midi") as "matin" | "midi" | "soir",
-    inDays: parseInt(checkEnv<string>("IN_DAYS", "4"), 10),
+import { accessSync, existsSync, readFileSync, watch, writeFileSync } from "fs";
+import { parse, stringify } from "yaml";
+import { Config } from "./types.js";
+import { Logger } from "./index.js";
+export class ConfigBuilder {
+  private _path: string;
+  private _defaultValues: Config = {
+    restaurant: {
+      in_days: 0,
+      meal_type: "midi",
+      id: [],
+    },
+    ntfy: {
+      host: "",
+      topic: "",
+      time_to_send: "55 9 * * 1-5",
+      username: "",
+      password: "",
+    },
+    others: {
+      timezone: "Europe/Paris",
+      log_level: "info",
+    },
   };
-  if (process.env.NTFY_HOST && process.env.NTFY_TOPIC) {
-    config.ntfy = {
-      host: process.env.NTFY_HOST,
-      topic: process.env.NTFY_TOPIC,
-    };
+  private _config: Config = this._defaultValues;
+
+  constructor(path?: string) {
+    this._path = path ?? "config.yaml";
+    if (!existsSync(this._path)) {
+      Logger.error("No config file found! Creating one with default values.");
+      writeFileSync(this._path, stringify(this._defaultValues));
+    }
+    try {
+      accessSync(this._path);
+    } catch {
+      Logger.error("Cannot access the config file. Bailing out!");
+      process.exit(0);
+    }
+    this._config = this._parse();
   }
-  return config;
+
+  private _parse() {
+    try {
+      const file = readFileSync(this._path, "utf-8");
+      const config = parse(file);
+      return { ...this._defaultValues, ...config } as Config;
+    } catch (e) {
+      Logger.error(e);
+    }
+    return this._defaultValues;
+  }
+
+  get() {
+    return this._config;
+  }
+
+  onChange(callback: (config: any) => void) {
+    watch(this._path, () => {
+      this._config = this._parse();
+      callback(this._config);
+    });
+  }
 }

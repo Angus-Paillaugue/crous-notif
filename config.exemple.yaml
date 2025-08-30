@@ -1,0 +1,16 @@
+ntfy:
+  host: "https://ntfy.sh"
+  topic: "<NTFY_TOPIC>"
+  username: "<NTFY_USERNAME>"
+  password: "<SUPER_SECRET_PASSWORD>"
+  time_to_send: "55 9 * * 1-5" # To set the time of when to send the notification (Defaults to 9h55 on weekdays)
+
+restaurant:
+  meal_type: "midi" # "matin" | "midi" | "soir"
+  in_days: 0 # Not useful to anyone. Used to send the menu of X days in the future
+  id: # List of restaurant id's. See https://api.croustillant.menu/v1/restaurants?actif=true
+    - 109
+
+others:
+  timezone: "Europe/Paris" # Please set you timezone or the CRON job will not send notifications to the right time
+  log_level: "debug" # Useful for debugging. Can be 'debug', 'info', 'warn', 'error' (Default: 'warn')

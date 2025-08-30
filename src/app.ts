@@ -1,6 +1,6 @@
 import type { Config, MenuItem, RestaurantInfo } from "./types.js";
 import moment from "moment";
-import { Logger } from "./logger.js";
+import { Logger } from "./index.js";
 import { APIInterface } from "./apiInterface.js";
 
 export class App {
@@ -34,15 +34,15 @@ export class App {
     click?: string;
     title?: string;
   }) {
-    if (!this._config.ntfy) {
-      Logger.warn("No ntfy configuration found, skipping notification");
+    if (!this._config.ntfy.host || !this._config.ntfy.topic) {
+      Logger.warn("Ntfy configuration incomplete, skipping notification");
       return;
     }
     const url = new URL(this._config.ntfy.host);
     url.pathname = `/${this._config.ntfy.topic}`;
     const headers: Record<string, string> = {};
     headers["Authorization"] =
-      `Basic ${Buffer.from(`${process.env.NTFY_USERNAME}:${process.env.NTFY_PASSWORD}`).toString("base64")}`;
+      `Basic ${Buffer.from(`${this._config.ntfy.username}:${this._config.ntfy.password}`).toString("base64")}`;
     headers["Title"] = title || "Crous Menu";
     if (click) {
       headers["Click"] = click;
@@ -57,9 +57,7 @@ export class App {
     }
   }
   async run() {
-    const restaurants = this._config.restaurantId.includes(",")
-      ? this._config.restaurantId.split(",")
-      : [this._config.restaurantId];
+    const restaurants = this._config.restaurant.id;
 
     let menus: string[] = [];
     let errors: string[] = [];
@@ -70,11 +68,11 @@ export class App {
           await APIInterface.getRestaurantInfos(restaurantId);
         const now = moment();
         const targetDate = now
-          .add(this._config.inDays, "d")
+          .add(this._config.restaurant.in_days, "d")
           .format("DD-MM-YYYY");
         const menu = await APIInterface.getMenuForDay(
           restaurantId,
-          this._config.type,
+          this._config.restaurant.meal_type,
           targetDate,
         );
         const restaurantPage =
@@ -85,9 +83,10 @@ export class App {
         );
         Logger.info("Notification sent successfully");
       } catch (e) {
-        Logger.error("Error occurred:", e);
+        const msg = `Error occurred: \n${e instanceof Error ? e.message : String(e)}`;
+        Logger.error(msg);
         await this._sendNotification({
-          message: `Error occurred: \n${(e as Error).message}`,
+          message: msg,
           title: "Crous Menu Error",
         });
       }
@@ -108,13 +107,4 @@ export class App {
       Logger.error("Error sending notification:", e);
     }
   }
-}
-
-// If the file is run directly, start the application
-if (import.meta.main) {
-  Logger.debug("Starting application...");
-  const { getConfig } = await import("./config.js");
-  const config = getConfig();
-  const app = new App(config);
-  await app.run();
 }

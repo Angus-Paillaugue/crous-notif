@@ -39,14 +39,23 @@ export interface APIError {
   success: false;
   message: string;
 }
-
+export type RestaurantId = number;
 export interface Config {
-  restaurantId: string;
-  type: MealType;
-  inDays?: number;
-  ntfy?: {
+  restaurant: {
+    in_days: number;
+    meal_type: MealType;
+    id: RestaurantId[];
+  };
+  ntfy: {
     host: string;
     topic: string;
+    username: string;
+    password: string;
+    time_to_send?: string;
+  };
+  others: {
+    timezone: string;
+    log_level: "debug" | "info" | "warn" | "error";
   };
 }
 

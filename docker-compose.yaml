@@ -1,13 +1,8 @@
 services:
   crous-notif:
-    build: .
+    image: anguspllg/crous-notif
     container_name: crous-notif
-    user: "0:0"
     restart: unless-stopped
-    env_file:
-      - .env
     volumes:
-      - cache:/app/cache
-
-volumes:
-  cache:
+      - ./config.yaml:/app/config.yaml:Z
+      - ./cache:/app/cache:Z
