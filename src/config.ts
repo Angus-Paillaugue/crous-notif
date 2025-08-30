@@ -1,7 +1,7 @@
 import { accessSync, existsSync, readFileSync, watch, writeFileSync } from "fs";
 import { parse, stringify } from "yaml";
 import { Config } from "./types.js";
-import { Logger } from "./index.js";
+import { Logger } from "./logger.js";
 export class ConfigBuilder {
   private _path: string;
   private _defaultValues: Config = {
@@ -9,17 +9,14 @@ export class ConfigBuilder {
       in_days: 0,
       meal_type: "midi",
       id: [],
-    },
-    ntfy: {
-      host: "",
-      topic: "",
       time_to_send: "55 9 * * 1-5",
-      username: "",
-      password: "",
     },
-    others: {
+    app: {
       timezone: "Europe/Paris",
       log_level: "info",
+      integrations: {
+        notification: {},
+      },
     },
   };
   private _config: Config = this._defaultValues;

@@ -1,16 +1,16 @@
 import cron from "node-cron";
 import type { NodeCron } from "node-cron";
 import { App } from "./app.js";
-import { LoggerFactory } from "./logger.js";
+import { Logger } from "./logger.js";
 import { ConfigBuilder } from "./config.js";
 import { Config } from "./types.js";
 
-export let Logger = new LoggerFactory("debug");
 const configFile = new ConfigBuilder();
 
-let config: Config = configFile.get();
+let config = configFile.get();
+let app = new App(config);
 let scheduler: ReturnType<NodeCron["schedule"]> | null = null;
-Logger = new LoggerFactory(config.others.log_level);
+Logger.logLevel = config.app.log_level;
 
 function init(config: Config) {
   if (scheduler) {
@@ -18,9 +18,9 @@ function init(config: Config) {
     scheduler.stop();
     scheduler = null;
   }
-  const timeToSend = config.ntfy?.time_to_send ?? `55 9 * * 1-5`; // Default to "9h55 on weekdays"
-  const TZ = config?.others?.timezone ?? "Europe/Paris";
-  const app = new App(config);
+  const timeToSend = config.restaurant?.time_to_send ?? `55 9 * * 1-5`; // Default to "9h55 on weekdays"
+  const TZ = config?.app?.timezone ?? "Europe/Paris";
+  app.config = config;
 
   Logger.info(`Scheduling task at "${timeToSend}"`);
 
@@ -36,9 +36,9 @@ function init(config: Config) {
 
 configFile.onChange((newConfig: Config) => {
   config = newConfig;
+  Logger.logLevel = config.app.log_level;
   Logger.debug("Config updated:", JSON.stringify(config, null, 2));
   init(config);
-  Logger = new LoggerFactory(config.others.log_level);
 });
 
 Logger.debug("Loaded with config:", JSON.stringify(config, null, 2));

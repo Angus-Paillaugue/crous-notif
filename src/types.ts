@@ -1,3 +1,5 @@
+import { NotificationIntegrations } from "./integrations/notification/types.js";
+
 interface Dish {
   code: number;
   libelle: string;
@@ -42,20 +44,17 @@ export interface APIError {
 export type RestaurantId = number;
 export interface Config {
   restaurant: {
+    time_to_send?: string;
     in_days: number;
     meal_type: MealType;
     id: RestaurantId[];
   };
-  ntfy: {
-    host: string;
-    topic: string;
-    username: string;
-    password: string;
-    time_to_send?: string;
-  };
-  others: {
+  app: {
     timezone: string;
     log_level: "debug" | "info" | "warn" | "error";
+    integrations: {
+      notification: NotificationIntegrations;
+    };
   };
 }
 

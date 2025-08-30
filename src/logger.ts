@@ -1,10 +1,10 @@
 import moment from "moment";
-import { Config } from "./types";
+import { Config } from "./types.js";
 
-export class LoggerFactory {
-  constructor(private _logLevel: Config["others"]["log_level"]) {}
+export class Logger {
+  static logLevel: Config["app"]["log_level"] = "info";
 
-  _makeLine(level: string, args: any[], timestamp = true) {
+  static makeLine(level: string, args: any[], timestamp = true) {
     const timestampDate = moment().format("YYYY-MM-DD HH:mm:ss");
     const timestampText = timestamp
       ? `(${timestampDate}) `
@@ -14,23 +14,23 @@ export class LoggerFactory {
     return `${timestampText}[${level.toUpperCase()}] ${args.join(" ")}`;
   }
 
-  debug(...args: any[]) {
-    if (["debug"].includes(this._logLevel)) {
-      console.debug(this._makeLine("debug", args));
+  static debug(...args: any[]) {
+    if (["debug"].includes(Logger.logLevel)) {
+      console.debug(Logger.makeLine("debug", args));
     }
   }
-  info(...args: any[]) {
-    if (["debug", "info"].includes(this._logLevel)) {
-      console.log(this._makeLine("info", args));
+  static info(...args: any[]) {
+    if (["debug", "info"].includes(Logger.logLevel)) {
+      console.log(Logger.makeLine("info", args));
     }
   }
 
-  warn(...args: any[]) {
-    if (["debug", "info", "warn"].includes(this._logLevel)) {
-      console.warn(this._makeLine("warn", args));
+  static warn(...args: any[]) {
+    if (["debug", "info", "warn"].includes(Logger.logLevel)) {
+      console.warn(Logger.makeLine("warn", args));
     }
   }
-  error(...args: any[]) {
-    console.error(this._makeLine("error", args));
+  static error(...args: any[]) {
+    console.error(Logger.makeLine("error", args));
   }
 }

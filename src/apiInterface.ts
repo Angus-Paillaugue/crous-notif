@@ -1,6 +1,6 @@
 import moment from "moment";
 import { Caching } from "./caching.js";
-import { Logger } from "./index.js";
+import { Logger } from "./logger.js";
 import {
   APIError,
   Config,

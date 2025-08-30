@@ -1,4 +1,4 @@
-import { Logger } from "./index.js";
+import { Logger } from "./logger.js";
 export class RateLimiter {
   private _callTimes: number[];
   private _maxCalls: number;

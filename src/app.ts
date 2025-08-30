@@ -1,12 +1,16 @@
 import type { Config, MenuItem, RestaurantInfo } from "./types.js";
 import moment from "moment";
-import { Logger } from "./index.js";
+import { Logger } from "./logger.js";
 import { APIInterface } from "./apiInterface.js";
 
 export class App {
   private _config: Config;
 
   constructor(config: Config) {
+    this._config = config;
+  }
+
+  set config(config: Config) {
     this._config = config;
   }
 
@@ -34,26 +38,38 @@ export class App {
     click?: string;
     title?: string;
   }) {
-    if (!this._config.ntfy.host || !this._config.ntfy.topic) {
-      Logger.warn("Ntfy configuration incomplete, skipping notification");
-      return;
+    const notificationIntegration = this._config.app.integrations.notification;
+    const integrations = [
+      {
+        key: "ntfy",
+        module: "./integrations/notification/ntfy.js",
+        className: "NtfyNotification",
+      },
+      {
+        key: "webhook",
+        module: "./integrations/notification/webhook.js",
+        className: "WebhookNotification",
+      },
+    ];
+    let promises = [];
+
+    for (const integration of integrations) {
+      if (notificationIntegration?.[integration.key]) {
+        const imported = await import(integration.module);
+        const NotificationClass = imported[integration.className];
+        const instance = new NotificationClass(
+          notificationIntegration[integration.key],
+        );
+        promises.push(instance.send({ message, click, title }));
+      }
     }
-    const url = new URL(this._config.ntfy.host);
-    url.pathname = `/${this._config.ntfy.topic}`;
-    const headers: Record<string, string> = {};
-    headers["Authorization"] =
-      `Basic ${Buffer.from(`${this._config.ntfy.username}:${this._config.ntfy.password}`).toString("base64")}`;
-    headers["Title"] = title || "Crous Menu";
-    if (click) {
-      headers["Click"] = click;
-    }
-    const res = await fetch(url.toString(), {
-      method: "POST",
-      headers,
-      body: message,
-    });
-    if (!res.ok) {
-      Logger.error("Failed to send notification", await res.text());
+
+    await Promise.all(promises);
+
+    if (Object.keys(notificationIntegration).length === 0) {
+      Logger.warn(
+        "No notification integration configured, skipping notification",
+      );
     }
   }
   async run() {
